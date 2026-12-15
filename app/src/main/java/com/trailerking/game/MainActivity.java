@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
@@ -11,22 +12,44 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
+    private ImageView splashView;
+    private boolean splashDismissed = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        FrameLayout container = new FrameLayout(this);
+        container.setBackgroundColor(0xFF0F172A);
+
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF0F172A);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        setContentView(webView);
+        container.addView(webView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        // Edge-to-edge full-screen splash image (CENTER_CROP preserves exact aspect ratio & crisp pixels!)
+        splashView = new ImageView(this);
+        splashView.setImageResource(R.drawable.splash_full);
+        splashView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        splashView.setBackgroundColor(0xFF0F172A);
+        container.addView(splashView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+
+        setContentView(container);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -35,14 +58,22 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccess(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                dismissSplash();
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
 
         enableImmersiveMode();
         webView.loadUrl("file:///android_asset/index.html");
 
-        // Route Android hardware Back button into game Pause / Menu cleanly
+        // Fallback dismiss in case onPageFinished is delayed
+        container.postDelayed(this::dismissSplash, 1800);
+
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
@@ -58,7 +89,22 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // Phase 6 AdMob Hook: Replace with Google Mobile Ads RewardedAd when ready
+    private void dismissSplash() {
+        if (splashDismissed || splashView == null) return;
+        splashDismissed = true;
+        splashView.postDelayed(() -> {
+            if (splashView != null) {
+                splashView.animate()
+                    .alpha(0f)
+                    .setDuration(350)
+                    .withEndAction(() -> {
+                        if (splashView != null) splashView.setVisibility(View.GONE);
+                    })
+                    .start();
+            }
+        }, 650);
+    }
+
     public class AdsBridge {
         @JavascriptInterface
         public void showRewarded(final String placement) {

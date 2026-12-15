@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Trailer King 2D — Moving Trailer Speedway</title>
+<title>Trailer King — Moving Trailer Speedway</title>
 <style>
   * {
     box-sizing: border-box;
@@ -499,7 +499,8 @@
     align-items: center;
     justify-content: center;
     z-index: 30;
-    padding: 14px;
+    padding: 12px;
+    touch-action: pan-y;
   }
 
   .overlay.hidden { display: none; }
@@ -508,13 +509,82 @@
     background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
     border: 2px solid rgba(250, 204, 21, 0.55);
     border-radius: 22px;
-    padding: 18px 20px;
+    padding: 16px 18px;
     width: 100%;
     max-width: 560px;
-    max-height: 94vh;
+    max-height: 92vh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     text-align: center;
+  }
+
+  .modal-card * {
+    touch-action: pan-y;
+  }
+
+  .name-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1.5px solid rgba(250, 204, 21, 0.4);
+    border-radius: 12px;
+    padding: 6px 11px;
+    margin-bottom: 10px;
+  }
+
+  .name-bar label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+  }
+
+  #player-name-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fde047;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    user-select: text;
+    -webkit-user-select: text;
+    touch-action: auto;
+  }
+
+  #player-name-input::placeholder { color: #64748b; font-weight: 700; }
+
+  .sens-box {
+    background: rgba(15, 23, 42, 0.76);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 13px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    text-align: left;
+  }
+
+  .sens-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: #e2e8f0;
+  }
+
+  #sens-slider {
+    width: 100%;
+    accent-color: #38bdf8;
+    height: 24px;
+    cursor: pointer;
+    touch-action: pan-x;
   }
 
   .badge-pill {
@@ -929,6 +999,30 @@
     .modal-card { padding: 13px; }
     .car-thumb { width: 62px; height: 30px; }
   }
+
+  /* Landscape mobile compact reframe + guaranteed smooth scroll */
+  @media (max-height: 540px) {
+    .overlay { padding: 6px 10px; align-items: flex-start; overflow-y: auto; }
+    .modal-card {
+      max-width: 680px;
+      max-height: calc(100vh - 12px);
+      padding: 10px 14px;
+      border-radius: 16px;
+      margin: auto;
+    }
+    .badge-pill { font-size: 9.5px; padding: 2px 9px; margin-bottom: 3px; }
+    .modal-card h1 { font-size: 20px; }
+    .subtitle { font-size: 11px; margin: 3px 0 7px; line-height: 1.25; }
+    .name-bar { padding: 4px 10px; margin-bottom: 7px; }
+    .section-label { font-size: 10px; margin-bottom: 4px; }
+    .track-grid, .diff-grid, .car-grid { gap: 6px; margin-bottom: 7px; }
+    .track-option, .car-option, .garage-card { padding: 5px 5px; }
+    .track-svg { height: 26px; margin-bottom: 3px; }
+    .car-thumb { width: 54px; height: 26px; margin-bottom: 2px; }
+    .primary-btn { padding: 9px 14px; font-size: 14px; }
+    .garage-btn, .icon-sec-btn { padding: 7px 11px; font-size: 12px; }
+    .controls-hint { margin-top: 6px; font-size: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -1019,11 +1113,16 @@
   <!-- Start / Track & Car Menu -->
   <div class="overlay" id="menu-overlay">
     <div class="modal-card">
-      <div class="badge-pill">Phase 3–5 Ready • Garage, Difficulty &amp; Mobile Edition</div>
-      <h1>TRAILER <span>KING</span> 2D</h1>
+      <div class="badge-pill">Crown Battle • Moving Trailer Speedway</div>
+      <h1>TRAILER <span>KING</span></h1>
       <p class="subtitle">
-        60s Crown Battle • Charge <strong>RAM 1ST</strong>, survive <strong>Brake-Checks</strong>, grab <strong>Road Pickups</strong>, and upgrade 6 track-specialist cars!
+        60s Crown Battle • Charge <strong>RAM 1ST</strong>, survive <strong>Brake-Checks</strong>, grab <strong>Health &amp; Power-Ups</strong>, and upgrade 6 cars!
       </p>
+
+      <div class="name-bar">
+        <label for="player-name-input">👤 Driver Name</label>
+        <input id="player-name-input" type="text" maxlength="12" placeholder="Enter your name..." autocomplete="off" spellcheck="false">
+      </div>
 
       <div class="section-label">1. Select Circuit Shape &amp; Arena</div>
       <div class="track-grid" id="track-grid">
@@ -1124,6 +1223,13 @@
       </div>
       <div class="garage-car-grid" id="garage-car-grid"></div>
       <div class="upgrade-panel" id="upgrade-panel"></div>
+      <div class="sens-box">
+        <div class="sens-head">
+          <span>🎛️ Steering Sensitivity</span>
+          <span id="sens-val" style="color:#7dd3fc;">100% (Balanced)</span>
+        </div>
+        <input id="sens-slider" type="range" min="50" max="160" step="5" value="100">
+      </div>
       <button class="ad-reward-btn" id="btn-garage-ad">🎁 WATCH AD FOR +150 FREE COINS</button>
       <button class="primary-btn" id="btn-close-garage">DONE — BACK TO MENU</button>
     </div>
@@ -1217,6 +1323,9 @@
   const btnToggleSound = document.getElementById('toggle-sound');
   const btnToggleVibe = document.getElementById('toggle-vibe');
   const btnResetSave = document.getElementById('btn-reset-save');
+  const elPlayerNameInput = document.getElementById('player-name-input');
+  const elSensSlider = document.getElementById('sens-slider');
+  const elSensVal = document.getElementById('sens-val');
 
   // ===== Android / Future AdMob Rewarded Ad Bridge (Phase 6 Ready) =====
   window.TrailerKingAds = {
@@ -1242,11 +1351,25 @@
   let savedCoins = 0;
   let savedWins = 0;
   let vibeEnabled = true;
+  let playerName = 'Racer';
+  let steerSens = 1.0;
   let garageData = {
     unlocked: [0],
     equipped: 0,
     upgrades: {} // carIdx: { speed: 0, nitro: 0, armor: 0 }
   };
+
+  function getCleanPlayerName() {
+    const n = (playerName || '').trim().slice(0, 12);
+    return n || 'Racer';
+  }
+
+  function updateSensReadout() {
+    const pct = Math.round(steerSens * 100);
+    const tag = pct <= 75 ? 'Smooth' : (pct >= 130 ? 'Sharp' : 'Balanced');
+    if (elSensSlider) elSensSlider.value = String(pct);
+    if (elSensVal) elSensVal.textContent = pct + '% (' + tag + ')';
+  }
 
   function loadProgress() {
     try {
@@ -1254,6 +1377,10 @@
       savedWins = parseInt(localStorage.getItem('tk2d_wins') || '0', 10) || 0;
       const vRaw = localStorage.getItem('tk2d_vibe');
       if (vRaw !== null) vibeEnabled = vRaw === '1';
+      const nRaw = localStorage.getItem('tk2d_player_name');
+      if (nRaw && nRaw.trim()) playerName = nRaw.trim().slice(0, 12);
+      const sRaw = parseFloat(localStorage.getItem('tk2d_sens') || '1.0');
+      if (!isNaN(sRaw) && sRaw >= 0.5 && sRaw <= 1.6) steerSens = sRaw;
       const gRaw = localStorage.getItem('tk2d_garage_v1');
       if (gRaw) {
         const parsed = JSON.parse(gRaw);
@@ -1271,6 +1398,8 @@
       localStorage.setItem('tk2d_coins', String(savedCoins));
       localStorage.setItem('tk2d_wins', String(savedWins));
       localStorage.setItem('tk2d_vibe', vibeEnabled ? '1' : '0');
+      localStorage.setItem('tk2d_player_name', getCleanPlayerName());
+      localStorage.setItem('tk2d_sens', String(steerSens));
       localStorage.setItem('tk2d_garage_v1', JSON.stringify(garageData));
     } catch (e) {}
     syncCoinDisplays();
@@ -1291,6 +1420,8 @@
 
   loadProgress();
   syncCoinDisplays();
+  if (elPlayerNameInput) elPlayerNameInput.value = getCleanPlayerName();
+  updateSensReadout();
 
   // ===== 3 Genuinely Different Circuit Shapes (Closed Catmull-Rom Splines!) =====
   // All loops are counter-clockwise (start straight runs left -> right at bottom y > 0)
@@ -1753,7 +1884,8 @@
 
   function spawnTrackPickups() {
     pickups = [];
-    const fracs = [0.22, 0.55, 0.85];
+    const fracs = [0.16, 0.40, 0.65, 0.88];
+    const types = ['heal', 'ram', 'heal', 'shock'];
     fracs.forEach((f, idx) => {
       const lat = idx % 2 === 0 ? -46 : 46;
       const pt = trackPointAt(trackPerim * f, lat);
@@ -1762,10 +1894,10 @@
         lat,
         x: pt.x,
         y: pt.y,
-        type: idx % 2 === 0 ? 'ram' : 'shock',
+        type: types[idx],
         active: true,
         respawnTimer: 0,
-        phase: idx * 2.1
+        phase: idx * 1.8
       });
     });
   }
@@ -1775,7 +1907,7 @@
     const spdMul = isPlayer ? 1.0 : (activeTrack.aiSpeedMul * activeDiff.aiSpdMul);
     return {
       isPlayer,
-      name: def.name,
+      name: isPlayer ? getCleanPlayerName() : def.name,
       spriteKey: def.spriteKey,
       color: def.color,
       w: def.w,
@@ -1977,7 +2109,7 @@
     // Render full 6-car leaderboard
     elStandings.innerHTML = sorted.map((c, idx) => {
       const pts = Math.round(c.points * activeTrack.coinMul).toLocaleString();
-      const tag = c.isPlayer ? ' (YOU)' : '';
+      const tag = c.isPlayer ? ' ★' : '';
       return '<div class="standing-row' + (c.isPlayer ? ' me' : '') + '"><span>' + (idx + 1) + '. ' + c.name + tag + '</span><span>' + pts + ' pts</span></div>';
     }).join('');
 
@@ -2154,7 +2286,7 @@
         directDirX = joy.dx;
         directDirY = joy.dy;
         const diff = wrapAngle(joy.angle - c.angle);
-        steer = Math.max(-1, Math.min(1, diff * 2.85));
+        steer = Math.max(-1, Math.min(1, diff * (2.85 * steerSens)));
         if (touch.brake) throttle = -1;
         else if (touch.gas) throttle = 1;
         else throttle = Math.min(1, joy.mag * 1.15);
@@ -2165,7 +2297,7 @@
         directDirY = iy / len;
         const desiredAngle = Math.atan2(iy, ix);
         const diff = wrapAngle(desiredAngle - c.angle);
-        steer = Math.max(-1, Math.min(1, diff * 2.85));
+        steer = Math.max(-1, Math.min(1, diff * (2.85 * steerSens)));
         throttle = touch.brake ? -1 : 1;
       } else {
         if (touch.gas) throttle = 1;
@@ -2412,7 +2544,8 @@
 
     const minSteerBase = c.isPlayer ? 0.55 : 0.0;
     const steerFactor = Math.max(minSteerBase, Math.min(1, Math.abs(fwdSpeed) / 85)) * (fwdSpeed >= -5 ? 1 : -1);
-    c.angle += steer * c.turn * steerFactor * dt;
+    const sensMul = c.isPlayer ? (0.7 + 0.3 * steerSens) : 1.0;
+    c.angle += steer * c.turn * sensMul * steerFactor * dt;
 
     const grip = Math.abs(latSpeed) > 75 ? activeTrack.gripDrift : activeTrack.gripNormal;
     latSpeed *= Math.max(0, 1 - (inMud ? grip * 0.65 : grip) * dt);
@@ -2471,16 +2604,27 @@
     for (let p = 0; p < pickups.length; p++) {
       const pk = pickups[p];
       if (!pk.active) continue;
-      if (Math.hypot(c.x - pk.x, c.y - pk.y) < 42) {
+      if (Math.hypot(c.x - pk.x, c.y - pk.y) < 44) {
         pk.active = false;
-        pk.respawnTimer = 7.5;
-        c.powerup = pk.type;
-        c.powerupTimer = 13.0;
-        spawnParticles(pk.x, pk.y, 16, pk.type === 'ram' ? '#f97316' : '#38bdf8', 140, 0.45, 5);
-        if (c.isPlayer) {
-          playPickupSfx();
-          if (pk.type === 'ram') showToast('💥 HEAVY RAM PICKUP! SLAM THE TRAILER!', 2.0);
-          else showToast('📡 SHOCKWAVE HORN! GET CLOSE TO TRAILER!', 2.0);
+        pk.respawnTimer = pk.type === 'heal' ? 6.0 : 7.5;
+        if (pk.type === 'heal') {
+          const healAmt = Math.round(c.maxHp * 0.45);
+          c.hp = Math.min(c.maxHp, c.hp + healAmt);
+          spawnParticles(pk.x, pk.y, 18, '#4ade80', 140, 0.5, 5.5);
+          if (c.isPlayer) {
+            playPickupSfx();
+            vibrateMs(25);
+            showToast('💚 +45% HEALTH REPAIRED!', 1.8);
+          }
+        } else {
+          c.powerup = pk.type;
+          c.powerupTimer = 13.0;
+          spawnParticles(pk.x, pk.y, 16, pk.type === 'ram' ? '#f97316' : '#38bdf8', 140, 0.45, 5);
+          if (c.isPlayer) {
+            playPickupSfx();
+            if (pk.type === 'ram') showToast('💥 HEAVY RAM PICKUP! SLAM THE TRAILER!', 2.0);
+            else showToast('📡 SHOCKWAVE HORN! GET CLOSE TO TRAILER!', 2.0);
+          }
         }
         break;
       }
@@ -2694,8 +2838,8 @@
             b.vx += impulse * a.mass * nx;
             b.vy += impulse * a.mass * ny;
 
-            if (impact > 95) {
-              const dmg = Math.min(24, (impact - 80) * 0.11);
+            if (impact > 105) {
+              const dmg = Math.min(13, (impact - 92) * 0.06);
               if (a.shieldTimer <= 0) a.hp -= dmg * (b.mass / a.mass);
               if (b.shieldTimer <= 0) b.hp -= dmg * (a.mass / b.mass);
 
@@ -2809,7 +2953,11 @@
         pk.respawnTimer -= dt;
         if (pk.respawnTimer <= 0) {
           pk.active = true;
-          pk.type = Math.random() < 0.5 ? 'ram' : 'shock';
+          const lowHp = player && player.hp < player.maxHp * 0.65;
+          const r = Math.random();
+          if (lowHp ? r < 0.58 : r < 0.42) pk.type = 'heal';
+          else if (r < 0.72) pk.type = 'ram';
+          else pk.type = 'shock';
         }
       }
     }
@@ -2880,7 +3028,7 @@
       const pct = Math.min(100, (slot1Car.streakTimer / STREAK_INTERVAL) * 100);
       elHoldFill.style.width = pct + '%';
       elHoldSec.textContent = 'STREAK ' + slot1Car.streakTimer.toFixed(1) + 's';
-      elSlot1.textContent = '1ST: ' + (slot1Car.isPlayer ? 'YOU ★' : slot1Car.name);
+      elSlot1.textContent = '1ST: ' + (slot1Car.isPlayer ? getCleanPlayerName().toUpperCase() + ' ★' : slot1Car.name);
       elSlot1.style.color = slot1Car.isPlayer ? '#4ade80' : '#fb7185';
     } else {
       elHoldFill.style.width = '0%';
@@ -2890,7 +3038,7 @@
     }
 
     if (slot2Car) {
-      elSlot2.textContent = '2ND: ' + (slot2Car.isPlayer ? 'YOU ★' : slot2Car.name);
+      elSlot2.textContent = '2ND: ' + (slot2Car.isPlayer ? getCleanPlayerName().toUpperCase() + ' ★' : slot2Car.name);
       elSlot2.style.color = slot2Car.isPlayer ? '#7dd3fc' : '#e2e8f0';
     } else {
       elSlot2.textContent = '2ND: OPEN';
@@ -3213,18 +3361,19 @@
       const pk = pickups[i];
       if (!pk.active) continue;
       const pulse = 1 + 0.12 * Math.sin(pk.phase);
+      const isHeal = pk.type === 'heal';
       const isRam = pk.type === 'ram';
       ctx.save();
       ctx.translate(pk.x, pk.y);
       ctx.scale(pulse, pulse);
 
-      ctx.fillStyle = isRam ? 'rgba(249, 115, 22, 0.25)' : 'rgba(56, 189, 248, 0.25)';
+      ctx.fillStyle = isHeal ? 'rgba(74, 222, 128, 0.28)' : (isRam ? 'rgba(249, 115, 22, 0.25)' : 'rgba(56, 189, 248, 0.25)');
       ctx.beginPath();
       ctx.arc(0, 0, 28, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      ctx.strokeStyle = isRam ? '#f97316' : '#38bdf8';
+      ctx.strokeStyle = isHeal ? '#4ade80' : (isRam ? '#f97316' : '#38bdf8');
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(0, 0, 20, 0, Math.PI * 2);
@@ -3234,11 +3383,11 @@
       ctx.font = '900 16px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(isRam ? '💥' : '📡', 0, -2);
+      ctx.fillText(isHeal ? '💚' : (isRam ? '💥' : '📡'), 0, -2);
 
-      ctx.fillStyle = isRam ? '#fdba74' : '#bae6fd';
+      ctx.fillStyle = isHeal ? '#86efac' : (isRam ? '#fdba74' : '#bae6fd');
       ctx.font = '900 8px system-ui, sans-serif';
-      ctx.fillText(isRam ? 'RAM' : 'SHOCK', 0, 12);
+      ctx.fillText(isHeal ? '+HP' : (isRam ? 'RAM' : 'SHOCK'), 0, 12);
       ctx.restore();
     }
   }
@@ -3679,6 +3828,7 @@
   });
 
   window.addEventListener('keydown', (e) => {
+    if (document.activeElement === elPlayerNameInput) return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
     }
@@ -3887,6 +4037,20 @@
       activeDiff = DIFFICULTIES[selectedDiffIdx];
     });
   });
+
+  if (elPlayerNameInput) {
+    elPlayerNameInput.addEventListener('input', () => {
+      playerName = elPlayerNameInput.value.slice(0, 12);
+      saveProgress();
+    });
+  }
+  if (elSensSlider) {
+    elSensSlider.addEventListener('input', () => {
+      steerSens = Math.max(0.5, Math.min(1.6, parseInt(elSensSlider.value, 10) / 100));
+      updateSensReadout();
+      saveProgress();
+    });
+  }
 
   document.getElementById('btn-open-garage').addEventListener('click', () => openGarage());
   document.getElementById('btn-end-garage').addEventListener('click', () => openGarage());
